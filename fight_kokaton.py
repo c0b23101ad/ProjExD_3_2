@@ -3,7 +3,7 @@ import os
 import random
 import sys
 import time
-import pygame as pg
+import pygame as pg #pgはpygameを省略した物です issue1
 
 
 WIDTH = 1100  # ゲームウィンドウの幅
