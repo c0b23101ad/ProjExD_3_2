@@ -139,6 +139,26 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Explosion: #追加機能3
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, bomb: Bomb):
+        img0 = pg.image.load("fig/explosion.gif")
+        self.imgs = [
+            img0,
+            pg.transform.flip(img0, True, True),
+        ]
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 50
+
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        if self.life > 0:
+            # 10フレームごとに画像を切り替えてチラつきを抑える
+            screen.blit(self.imgs[(self.life // 10) % 2], self.rct)
+
 class Score: #追加機能1
     """
     打ち落とした爆弾の数を表示するスコアクラス 
@@ -162,6 +182,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  #追加機能2
+    explosions = [] #追加機能3
     score = Score() #追加機能1
     clock = pg.time.Clock()
     tmr = 0
@@ -190,6 +211,7 @@ def main():
                 if beam is not None:
                     if beam.rct.colliderect(bomb.rct):
                         beams[j] = None #追加機能2
+                        explosions.append(Explosion(bomb))
                         bombs[i] = None
                         bird.change_img(6, screen)
                         score.value += 1 #追加機能1
@@ -204,6 +226,9 @@ def main():
         for beam in beams:
             beam.update(screen)
         beams = [beam for beam in beams if check_bound(beam.rct) == (True, True)]
+        explosions = [exp for exp in explosions if exp.life > 0]
+        for exp in explosions:
+            exp.update(screen)
         for bomb in bombs:
             bomb.update(screen)
         score.update(screen)
